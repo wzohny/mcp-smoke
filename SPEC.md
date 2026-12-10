@@ -5,7 +5,7 @@
 
 ## Transports
 - **stdio:** Spawns a command + arguments (`-- <cmd> [args...]`), sends JSON-RPC 2.0 messages over `stdin`, and reads newline-delimited JSON-RPC responses from `stdout`.
-- **Streamable HTTP:** Sends `initialize` via HTTP POST to `--url <endpoint>` and verifies a valid JSON-RPC response.
+- **Streamable HTTP:** Sends `initialize` via HTTP POST to `--url <endpoint>` (with optional repeatable `--header <name: value>` headers, preserving `Mcp-Session-Id`) and verifies a valid JSON-RPC response.
 
 ## Checks (v0.1.0 — Read-Only)
 1. **Handshake:** Sends `initialize` with a supported `protocolVersion`, `capabilities`, and `clientInfo`, validates a JSON-RPC `result` containing `serverInfo` and `capabilities`, and sends `notifications/initialized`.

@@ -2,7 +2,7 @@
 
 > Zero-dependency CLI smoke-test and contract gate for Model Context Protocol (MCP) servers.
 
-Verifies MCP server startup, `initialize` + `notifications/initialized` handshake, read-only capability discovery (`tools/list`, plus `resources/list` and `prompts/list` when advertised), tool `inputSchema` presence, `stdio` `stdout` JSON-RPC hygiene, and `--timeout` enforcement. Exit codes: `0` (pass), `1` (contract, hygiene, expectation, or `--strict` warning failure), `2` (invalid usage, connection/spawn error, timeout, or handshake failure).
+Verifies MCP server startup, `initialize` + `notifications/initialized` handshake, read-only capability discovery (`tools/list`, plus `resources/list` and `prompts/list` when advertised), tool `inputSchema` presence, `stdio` `stdout` JSON-RPC hygiene, `--header` HTTP auth/custom headers, and `--timeout` enforcement. Exit codes: `0` (pass), `1` (contract, hygiene, expectation, or `--strict` warning failure), `2` (invalid usage, connection/spawn error, timeout, or handshake failure).
 
 ## Documentation
 - [README.md](README.md): Quickstart, CLI flags, checks, and exit codes.

@@ -49,7 +49,7 @@ export async function runCli(argv: string[], io: CliIo = defaultIo): Promise<Exi
   if (options.mode === "version") { io.stdout(getPackageVersion()); return 0; }
 
   const buildTransport = io.createTransport ?? ((opts: CliOptions) =>
-    opts.mode === "http" ? createHttpTransport(opts.url!, opts.timeoutMs) : createStdioTransport(opts.command!, opts.args ?? [], opts.timeoutMs));
+    opts.mode === "http" ? createHttpTransport(opts.url!, opts.timeoutMs, fetch, opts.headers) : createStdioTransport(opts.command!, opts.args ?? [], opts.timeoutMs));
 
   try {
     const report = await runSmokeChecks(buildTransport(options), options);

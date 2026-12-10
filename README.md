@@ -22,6 +22,7 @@ npx @wzohny/mcp-smoke --url http://localhost:3000/mcp
 
 - `-- <cmd> [args...]`: Spawn a `stdio` MCP server command with arguments
 - `--url <endpoint>`: Target a Streamable HTTP MCP endpoint (`http://` or `https://`)
+- `--header <name: value>`: Send a custom HTTP header on `--url` requests (repeatable; `Mcp-Session-Id` cannot be overridden)
 - `--timeout <ms>`: Overall smoke-test timeout in milliseconds (default: `10000`)
 - `--strict`: Treat warnings (such as missing tool descriptions or missing `inputSchema.type`) as failures (exit `1`)
 - `--expect-tool <name>`: Require a tool name to be present in `tools/list` (repeatable)

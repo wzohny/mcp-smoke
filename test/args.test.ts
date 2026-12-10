@@ -22,6 +22,18 @@ describe("parseArgs & CLI usage", () => {
     assert.deepEqual(opts.expectTools, ["ping"]);
   });
 
+  it("parses repeatable --header and splits on first colon only", () => {
+    const opts = parseArgs([
+      "--url", "https://localhost:8443/mcp",
+      "--header", "Authorization: Bearer a:b",
+      "--header=X-Api-Key: key:123",
+    ]);
+    assert.deepEqual(opts.headers, {
+      Authorization: "Bearer a:b",
+      "X-Api-Key": "key:123",
+    });
+  });
+
   it("returns exit code 0 for --help and --version", async () => {
     const out: string[] = [];
     const io = { stdout: (s: string) => out.push(s), stderr: () => {} };
@@ -39,6 +51,11 @@ describe("parseArgs & CLI usage", () => {
       ["--timeout", "abc", "--", "node"],
       ["--url", "ftp://example.com"],
       ["--url", "https://example.com", "--", "node"],
+      ["--url", "https://example.com", "--header", "NoColon"],
+      ["--url", "https://example.com", "--header", ": value"],
+      ["--url", "https://example.com", "--header="],
+      ["--url", "https://example.com", "--header"],
+      ["--header", "X-Test: 1", "--", "node"],
       ["--"],
     ];
     for (const argv of cases) {

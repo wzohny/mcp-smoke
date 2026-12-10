@@ -196,4 +196,46 @@ describe("protocol checks & HTTP transport", () => {
     });
     assert.equal(code, 2);
   });
+
+  it("forwards custom headers on HTTP requests and notifications without overriding Mcp-Session-Id", async () => {
+    const seen: Array<{ method: string; auth: string | null; key: string | null; session: string | null }> = [];
+    const mockFetch: typeof fetch = async (_input, init) => {
+      const headers = new Headers(init?.headers);
+      const body = JSON.parse(String(init?.body)) as { id?: number; method: string };
+      seen.push({
+        method: body.method,
+        auth: headers.get("authorization"),
+        key: headers.get("x-api-key"),
+        session: headers.get("mcp-session-id"),
+      });
+      if (body.method === "initialize") {
+        return new Response(
+          JSON.stringify({
+            jsonrpc: "2.0",
+            id: body.id,
+            result: { protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "auth-srv" } },
+          }),
+          { status: 200, headers: { "content-type": "application/json", "mcp-session-id": "srv-sess" } }
+        );
+      }
+      if (body.method === "notifications/initialized") return new Response(null, { status: 202 });
+      return new Response(
+        JSON.stringify({ jsonrpc: "2.0", id: body.id, result: { tools: [] } }),
+        { status: 200, headers: { "content-type": "application/json" } }
+      );
+    };
+
+    const transport = createHttpTransport("http://mock.local/mcp", 2000, mockFetch, {
+      Authorization: "Bearer tok:1",
+      "X-Api-Key": "k1",
+      "mCp-SeSsIoN-iD": "override-attempt",
+    });
+    const report = await runSmokeChecks(transport, { ...baseOpts, mode: "http", url: "http://mock.local/mcp" });
+    assert.equal(report.exitCode, 0);
+    assert.deepEqual(seen, [
+      { method: "initialize", auth: "Bearer tok:1", key: "k1", session: null },
+      { method: "notifications/initialized", auth: "Bearer tok:1", key: "k1", session: "srv-sess" },
+      { method: "tools/list", auth: "Bearer tok:1", key: "k1", session: "srv-sess" },
+    ]);
+  });
 });
