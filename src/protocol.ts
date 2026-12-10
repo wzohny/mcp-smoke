@@ -3,12 +3,7 @@ import { type CliOptions, FatalSmokeError, type Finding, isPlainObject, type Mcp
 const MAX_PAGES = 20;
 const PROTOCOL_VERSION = "2025-03-26";
 
-async function listPaged(
-  transport: McpTransport,
-  method: string,
-  resultKey: string,
-  findings: Finding[]
-): Promise<{ items: unknown[]; methodNotFound: boolean; ok: boolean }> {
+async function listPaged(transport: McpTransport, method: string, resultKey: string, findings: Finding[]): Promise<{ items: unknown[]; methodNotFound: boolean; ok: boolean }> {
   const items: unknown[] = [];
   let cursor: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
@@ -65,18 +60,12 @@ function validateTools(rawTools: unknown[], expectTools: string[], findings: Fin
 }
 
 function validateNamedItems(items: unknown[], kind: "resource" | "prompt", requireUri: boolean, findings: Finding[]): number {
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
+  items.forEach((item, i) => {
     const hasName = isPlainObject(item) && typeof item["name"] === "string" && item["name"].trim().length > 0;
     const hasUri = !requireUri || (isPlainObject(item) && typeof item["uri"] === "string" && item["uri"].trim().length > 0);
-    if (!hasName || !hasUri) {
-      findings.push({
-        severity: "error",
-        rule: `contract/${kind}-shape`,
-        message: `${kind} #${i} must have non-empty ${requireUri ? "'uri' and 'name'" : "'name'"}`,
-      });
-    }
-  }
+    const want = requireUri ? "'uri' and 'name'" : "'name'";
+    if (!hasName || !hasUri) findings.push({ severity: "error", rule: `contract/${kind}-shape`, message: `${kind} #${i} must have non-empty ${want}` });
+  });
   return items.length;
 }
 
@@ -89,11 +78,7 @@ export async function runSmokeChecks(transport: McpTransport, options: CliOption
   let promptsCount: number | undefined;
 
   try {
-    const initRes = await transport.request("initialize", {
-      protocolVersion: PROTOCOL_VERSION,
-      capabilities: {},
-      clientInfo: { name: "mcp-smoke", version: "0.1.1" },
-    });
+    const initRes = await transport.request("initialize", { protocolVersion: PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: "mcp-smoke", version: "0.1.1" } });
     if (initRes.error) throw new FatalSmokeError(`Handshake failed (${initRes.error.code}): ${initRes.error.message}`);
     if (!isPlainObject(initRes.result)) throw new FatalSmokeError("Invalid initialize response: missing result");
 
@@ -145,11 +130,7 @@ export async function runSmokeChecks(transport: McpTransport, options: CliOption
     transport: transport.kind,
     protocolVersion,
     serverInfo,
-    counts: {
-      tools: toolsCount,
-      ...(resourcesCount !== undefined ? { resources: resourcesCount } : {}),
-      ...(promptsCount !== undefined ? { prompts: promptsCount } : {}),
-    },
+    counts: { tools: toolsCount, ...(resourcesCount !== undefined ? { resources: resourcesCount } : {}), ...(promptsCount !== undefined ? { prompts: promptsCount } : {}) },
     findings,
   };
 }

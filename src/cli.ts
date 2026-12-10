@@ -11,9 +11,7 @@ function getPackageVersion(): string {
   try {
     const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version?: string };
     return pkg.version ?? "0.1.1";
-  } catch {
-    return "0.1.1";
-  }
+  } catch { return "0.1.1"; }
 }
 
 export interface CliIo {
@@ -22,10 +20,7 @@ export interface CliIo {
   createTransport?: (options: CliOptions) => McpTransport;
 }
 
-const defaultIo: CliIo = {
-  stdout: (line) => console.log(line),
-  stderr: (line) => console.error(line),
-};
+const defaultIo: CliIo = { stdout: (line) => console.log(line), stderr: (line) => console.error(line) };
 
 function formatHumanReport(report: SmokeReport): string {
   const srv = report.serverInfo ? `${report.serverInfo.name}${report.serverInfo.version ? `@${report.serverInfo.version}` : ""}` : "unknown";

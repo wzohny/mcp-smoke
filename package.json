@@ -37,7 +37,7 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "build": "tsc",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
-    "lint:self": "node dist/cli.js --help >/dev/null && node dist/cli.js --version >/dev/null && node examples/smoke-local.mjs >/dev/null",
+    "lint:self": "node dist/cli.js --help >/dev/null && node dist/cli.js --version >/dev/null && node examples/smoke-local.mjs >/dev/null && node scripts/check-loc.mjs",
     "check": "npm run typecheck && npm run build && npm test && npm run lint:self",
     "prepublishOnly": "npm run check"
   },

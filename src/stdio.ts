@@ -3,12 +3,7 @@ import { FatalSmokeError, isPlainObject, type JsonRpcResponse, type McpTransport
 
 export type SpawnLike = (cmd: string, args: string[], opts: { stdio: ["pipe", "pipe", "pipe"] }) => ChildProcess;
 
-export function createStdioTransport(
-  command: string,
-  args: string[],
-  timeoutMs: number,
-  spawnFn: SpawnLike = spawn
-): McpTransport {
+export function createStdioTransport(command: string, args: string[], timeoutMs: number, spawnFn: SpawnLike = spawn): McpTransport {
   const deadline = Date.now() + timeoutMs;
   let child: ChildProcess;
   try {
@@ -27,16 +22,10 @@ export function createStdioTransport(
   let closingGracefully = false;
 
   const failPending = (reason: string) => {
-    for (const [id, entry] of pending) {
-      clearTimeout(entry.timer);
-      pending.delete(id);
-      entry.reject(new FatalSmokeError(reason));
-    }
+    for (const [id, entry] of pending) { clearTimeout(entry.timer); pending.delete(id); entry.reject(new FatalSmokeError(reason)); }
   };
 
-  const recordNoise = (line: string) => {
-    if (stdoutViolations.length < 50) stdoutViolations.push(line.slice(0, 160));
-  };
+  const recordNoise = (line: string) => { if (stdoutViolations.length < 50) stdoutViolations.push(line.slice(0, 160)); };
 
   const processLine = (raw: string) => {
     const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
@@ -92,9 +81,7 @@ export function createStdioTransport(
   });
 
   const writeMsg = (msg: Record<string, unknown>) => {
-    if (closed || !child.stdin || child.stdin.destroyed) {
-      throw new FatalSmokeError(exitReason ?? `Cannot write to closed process '${command}'`);
-    }
+    if (closed || !child.stdin || child.stdin.destroyed) throw new FatalSmokeError(exitReason ?? `Cannot write to closed process '${command}'`);
     child.stdin.write(`${JSON.stringify(msg)}\n`);
   };
 
