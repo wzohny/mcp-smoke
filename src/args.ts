@@ -13,7 +13,9 @@ Options:
   --header <name: value>  Custom HTTP header (repeatable, --url only)
   --timeout <ms>          Timeout in ms (default: ${DEFAULT_TIMEOUT_MS})
   --strict              Treat warnings as failures (exit 1)
-  --expect-tool <name>  Require a listed tool name (repeatable)
+  --expect-tool <name>     Require a listed tool name (repeatable)
+  --expect-resource <uri>  Require a listed resource URI (repeatable)
+  --expect-prompt <name>   Require a listed prompt name (repeatable)
   --json                Output JSON report
   -h, --help            Show help
   -v, --version         Show version`;
@@ -31,10 +33,12 @@ export function parseArgs(argv: string[]): CliOptions {
   let strict = false;
   let json = false;
   const expectTools: string[] = [];
+  const expectResources: string[] = [];
+  const expectPrompts: string[] = [];
   const headers: Record<string, string> = {};
   let command: string | undefined;
   let cmdArgs: string[] = [];
-  const base = () => ({ timeoutMs, strict, json, expectTools });
+  const base = () => ({ timeoutMs, strict, json, expectTools, expectResources, expectPrompts });
 
   for (let i = 0; i < argv.length; i++) {
     const token = argv[i]!;
@@ -54,11 +58,13 @@ export function parseArgs(argv: string[]): CliOptions {
     const flag = eq >= 0 ? token.slice(0, eq) : token;
     const inline = eq >= 0 ? token.slice(eq + 1) : undefined;
 
-    if (flag === "--url" || flag === "--expect-tool" || flag === "--timeout" || flag === "--header") {
+    if (flag === "--url" || flag === "--expect-tool" || flag === "--expect-resource" || flag === "--expect-prompt" || flag === "--timeout" || flag === "--header") {
       const [raw, nextI] = readVal(argv, i, flag, inline);
       i = nextI;
       if (flag === "--url") url = raw;
       else if (flag === "--expect-tool") expectTools.push(raw);
+      else if (flag === "--expect-resource") expectResources.push(raw);
+      else if (flag === "--expect-prompt") expectPrompts.push(raw);
       else if (flag === "--header") {
         const colon = raw.indexOf(":");
         const name = colon >= 0 ? raw.slice(0, colon).trim() : "";

@@ -13,13 +13,23 @@ describe("parseArgs & CLI usage", () => {
     assert.equal(opts.strict, true);
   });
 
-  it("parses --url, --expect-tool, --json, and defaults", () => {
-    const opts = parseArgs(["--url=https://localhost:8443/mcp", "--expect-tool", "ping", "--json"]);
+  it("parses --url, --expect-tool, --expect-resource, --expect-prompt, --json, and defaults", () => {
+    const opts = parseArgs([
+      "--url=https://localhost:8443/mcp",
+      "--expect-tool", "ping",
+      "--expect-resource", "file:///a",
+      "--expect-resource=file:///b",
+      "--expect-prompt", "summarize",
+      "--expect-prompt=review",
+      "--json",
+    ]);
     assert.equal(opts.mode, "http");
     assert.equal(opts.url, "https://localhost:8443/mcp");
     assert.equal(opts.timeoutMs, DEFAULT_TIMEOUT_MS);
     assert.equal(opts.json, true);
     assert.deepEqual(opts.expectTools, ["ping"]);
+    assert.deepEqual(opts.expectResources, ["file:///a", "file:///b"]);
+    assert.deepEqual(opts.expectPrompts, ["summarize", "review"]);
   });
 
   it("parses repeatable --header and splits on first colon only", () => {
@@ -55,6 +65,10 @@ describe("parseArgs & CLI usage", () => {
       ["--url", "https://example.com", "--header", ": value"],
       ["--url", "https://example.com", "--header="],
       ["--url", "https://example.com", "--header"],
+      ["--url", "https://example.com", "--expect-resource"],
+      ["--url", "https://example.com", "--expect-resource="],
+      ["--url", "https://example.com", "--expect-prompt"],
+      ["--url", "https://example.com", "--expect-prompt="],
       ["--header", "X-Test: 1", "--", "node"],
       ["--"],
     ];

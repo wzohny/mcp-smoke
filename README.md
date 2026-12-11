@@ -26,6 +26,8 @@ npx @wzohny/mcp-smoke --url http://localhost:3000/mcp
 - `--timeout <ms>`: Overall smoke-test timeout in milliseconds (default: `10000`)
 - `--strict`: Treat warnings (such as missing tool descriptions or missing `inputSchema.type`) as failures (exit `1`)
 - `--expect-tool <name>`: Require a tool name to be present in `tools/list` (repeatable)
+- `--expect-resource <uri>`: Require a resource URI to be present in `resources/list` (repeatable)
+- `--expect-prompt <name>`: Require a prompt name to be present in `prompts/list` (repeatable)
 - `--json`: Output machine-readable JSON report
 - `-h`, `--help`: Print usage information
 - `-v`, `--version`: Print package version
@@ -41,7 +43,7 @@ npx @wzohny/mcp-smoke --url http://localhost:3000/mcp
 ## Exit Codes
 
 - `0`: All checks passed (warnings allowed unless `--strict` is set)
-- `1`: Contract, schema, stdout hygiene, expected-tool, or `--strict` warning check failed
+- `1`: Contract, schema, stdout hygiene, expected-capability (`--expect-tool`, `--expect-resource`, `--expect-prompt`), or `--strict` warning check failed
 - `2`: Invalid CLI usage, connection/spawn failure, non-zero process exit before handshake, invalid handshake, or timeout
 
 ## CI Usage (GitHub Actions)

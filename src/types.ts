@@ -17,6 +17,8 @@ export interface CliOptions {
   strict: boolean;
   json: boolean;
   expectTools: string[];
+  expectResources: string[];
+  expectPrompts: string[];
 }
 
 export interface JsonRpcResponse {
