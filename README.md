@@ -44,6 +44,22 @@ npx @wzohny/mcp-smoke --url http://localhost:3000/mcp
 - `1`: Contract, schema, stdout hygiene, expected-tool, or `--strict` warning check failed
 - `2`: Invalid CLI usage, connection/spawn failure, non-zero process exit before handshake, invalid handshake, or timeout
 
+## CI Usage (GitHub Actions)
+
+### `stdio` MCP server
+
+```yaml
+- name: Run mcp-smoke (stdio)
+  run: npx --yes @wzohny/mcp-smoke --strict --timeout 15000 --expect-tool example_tool -- node ./dist/index.js
+```
+
+### Streamable HTTP MCP server
+
+```yaml
+- name: Run mcp-smoke (HTTP)
+  run: npx --yes @wzohny/mcp-smoke --strict --json --url https://example.com/mcp
+```
+
 ## Development
 
 ```bash
