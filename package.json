@@ -1,6 +1,6 @@
 {
   "name": "@wzohny/mcp-smoke",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-dependency CLI smoke-test and contract gate for MCP servers",
   "license": "MIT",
   "author": "Wael Zohny",
