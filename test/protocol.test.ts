@@ -33,7 +33,7 @@ function makeMockTransport(
   return { transport, calls, notifications, closed: () => isClosed };
 }
 
-const baseOpts: CliOptions = { mode: "stdio", command: "mock", args: [], timeoutMs: 2000, strict: false, json: false, expectTools: [] };
+const baseOpts: CliOptions = { mode: "stdio", command: "mock", args: [], timeoutMs: 2000, strict: false, json: false, expectTools: [], expectResources: [], expectPrompts: [] };
 
 describe("protocol checks & HTTP transport", () => {
   it("passes handshake, notifications/initialized, and advertised capability lists", async () => {
@@ -237,5 +237,50 @@ describe("protocol checks & HTTP transport", () => {
       { method: "notifications/initialized", auth: "Bearer tok:1", key: "k1", session: "srv-sess" },
       { method: "tools/list", auth: "Bearer tok:1", key: "k1", session: "srv-sess" },
     ]);
+  });
+
+  it("enforces --expect-resource and --expect-prompt when listed, missing, or -32601", async () => {
+    const full = makeMockTransport({
+      initialize: () => ({
+        jsonrpc: "2.0",
+        id: 1,
+        result: { protocolVersion: "2025-03-26", capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: "demo", version: "1.0.0" } },
+      }),
+      "tools/list": () => ({ jsonrpc: "2.0", id: 2, result: { tools: [{ name: "t1", description: "One", inputSchema: { type: "object" } }] } }),
+      "resources/list": () => ({ jsonrpc: "2.0", id: 3, result: { resources: [{ uri: "file:///a", name: "a" }] } }),
+      "prompts/list": () => ({ jsonrpc: "2.0", id: 4, result: { prompts: [{ name: "p1" }] } }),
+    });
+    const passReport = await runSmokeChecks(full.transport, { ...baseOpts, expectResources: ["file:///a"], expectPrompts: ["p1"] });
+    assert.equal(passReport.exitCode, 0);
+
+    const missing = makeMockTransport({
+      initialize: () => ({
+        jsonrpc: "2.0",
+        id: 1,
+        result: { protocolVersion: "2025-03-26", capabilities: { tools: {}, resources: {}, prompts: {} }, serverInfo: { name: "demo", version: "1.0.0" } },
+      }),
+      "tools/list": () => ({ jsonrpc: "2.0", id: 2, result: { tools: [{ name: "t1", description: "One", inputSchema: { type: "object" } }] } }),
+      "resources/list": () => ({ jsonrpc: "2.0", id: 3, result: { resources: [{ uri: "file:///a", name: "a" }] } }),
+      "prompts/list": () => ({ jsonrpc: "2.0", id: 4, result: { prompts: [{ name: "p1" }] } }),
+    });
+    const missReport = await runSmokeChecks(missing.transport, { ...baseOpts, expectResources: ["file:///missing"], expectPrompts: ["missing-prompt"] });
+    assert.equal(missReport.exitCode, 1);
+    assert.ok(missReport.findings.some((f) => f.rule === "expect/resource-missing"));
+    assert.ok(missReport.findings.some((f) => f.rule === "expect/prompt-missing"));
+
+    const notImplemented = makeMockTransport({
+      initialize: () => ({
+        jsonrpc: "2.0",
+        id: 1,
+        result: { protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "minimal", version: "1.0.0" } },
+      }),
+      "tools/list": () => ({ jsonrpc: "2.0", id: 2, result: { tools: [{ name: "t1", description: "One", inputSchema: { type: "object" } }] } }),
+    });
+    const unimplReport = await runSmokeChecks(notImplemented.transport, { ...baseOpts, expectResources: ["file:///a"], expectPrompts: ["p1"] });
+    assert.equal(unimplReport.exitCode, 1);
+    assert.ok(notImplemented.calls.includes("resources/list"));
+    assert.ok(notImplemented.calls.includes("prompts/list"));
+    assert.ok(unimplReport.findings.some((f) => f.rule === "expect/resource-missing"));
+    assert.ok(unimplReport.findings.some((f) => f.rule === "expect/prompt-missing"));
   });
 });

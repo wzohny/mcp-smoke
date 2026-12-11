@@ -59,13 +59,18 @@ function validateTools(rawTools: unknown[], expectTools: string[], findings: Fin
   return count;
 }
 
-function validateNamedItems(items: unknown[], kind: "resource" | "prompt", requireUri: boolean, findings: Finding[]): number {
+function validateNamedItems(items: unknown[], kind: "resource" | "prompt", requireUri: boolean, expected: string[], findings: Finding[]): number {
+  const seen = new Set<string>();
   items.forEach((item, i) => {
     const hasName = isPlainObject(item) && typeof item["name"] === "string" && item["name"].trim().length > 0;
     const hasUri = !requireUri || (isPlainObject(item) && typeof item["uri"] === "string" && item["uri"].trim().length > 0);
     const want = requireUri ? "'uri' and 'name'" : "'name'";
     if (!hasName || !hasUri) findings.push({ severity: "error", rule: `contract/${kind}-shape`, message: `${kind} #${i} must have non-empty ${want}` });
+    else seen.add(String(item[requireUri ? "uri" : "name"]));
   });
+  for (const exp of expected) {
+    if (!seen.has(exp)) findings.push({ severity: "error", rule: `expect/${kind}-missing`, message: `Expected ${kind} '${exp}' not listed` });
+  }
   return items.length;
 }
 
@@ -104,13 +109,19 @@ export async function runSmokeChecks(transport: McpTransport, options: CliOption
       toolsCount = validateTools(toolsRes.items, options.expectTools, findings);
     }
 
-    if (caps["resources"] !== undefined) {
+    if (caps["resources"] !== undefined || options.expectResources.length > 0) {
       const resList = await listPaged(transport, "resources/list", "resources", findings);
-      if (resList.ok) resourcesCount = validateNamedItems(resList.items, "resource", true, findings);
+      if (resList.ok) resourcesCount = validateNamedItems(resList.items, "resource", true, options.expectResources, findings);
+      else if (resList.methodNotFound) {
+        for (const exp of options.expectResources) findings.push({ severity: "error", rule: "expect/resource-missing", message: `Expected resource '${exp}' not listed` });
+      }
     }
-    if (caps["prompts"] !== undefined) {
+    if (caps["prompts"] !== undefined || options.expectPrompts.length > 0) {
       const promptList = await listPaged(transport, "prompts/list", "prompts", findings);
-      if (promptList.ok) promptsCount = validateNamedItems(promptList.items, "prompt", false, findings);
+      if (promptList.ok) promptsCount = validateNamedItems(promptList.items, "prompt", false, options.expectPrompts, findings);
+      else if (promptList.methodNotFound) {
+        for (const exp of options.expectPrompts) findings.push({ severity: "error", rule: "expect/prompt-missing", message: `Expected prompt '${exp}' not listed` });
+      }
     }
     if (toolsCount === 0 && (resourcesCount ?? 0) === 0 && (promptsCount ?? 0) === 0) {
       findings.push({ severity: "warn", rule: "contract/no-capabilities", message: "Server exposed 0 tools, resources, and prompts" });

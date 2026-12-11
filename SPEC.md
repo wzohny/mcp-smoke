@@ -11,7 +11,7 @@
 1. **Handshake:** Sends `initialize` with a supported `protocolVersion`, `capabilities`, and `clientInfo`, validates a JSON-RPC `result` containing `serverInfo` and `capabilities`, and sends `notifications/initialized`.
 2. **Capability discovery:** Queries `tools/list` (and `resources/list` / `prompts/list` when declared or requested).
 3. **Tool contract check:** Confirms each listed tool has a non-empty `name` and a valid JSON Schema object for `inputSchema`.
-4. **Optional expectations:** Supports expected tool/resource/prompt names and strict/warning modes via flags or a minimal config file.
+4. **Optional expectations:** Supports expected tool (`--expect-tool <name>`), resource (`--expect-resource <uri>`), and prompt (`--expect-prompt <name>`) checks and strict/warning modes via flags.
 5. **Stdout hygiene (`stdio` only):** Flags non-JSON-RPC lines emitted on `stdout` that can corrupt client framing.
 6. **Timeout & cleanup:** Enforces `--timeout <ms>` and terminates spawned child processes cleanly on completion, failure, or timeout.
 
